@@ -84,3 +84,17 @@ todas_aprovadas(RA, [CM|Resto]) :-
 cursou_materia(RA, CM) :-
     historico(RA, Hist),
     member(item(CM, _, _, _, _), Hist).
+
+% ============================================================
+% 1. concluiu(+RA, +CC)
+%
+%    Verdadeiro se o aluno RA concluiu (está aprovado em todas
+%    as matérias obrigatórias) o curso CC.
+%
+%    Exemplo de execução:
+%        ?- concluiu(12909,1).
+%        false.
+% ============================================================
+concluiu(RA, CC) :-
+    curriculo(CC, Materias),
+    todas_aprovadas(RA, Materias).
