@@ -58,3 +58,23 @@ historico(12090, [item(7,1,2012,6.0,0.75),
 
 
 
+% ============================================================
+% PREDICADOS AUXILIARES
+% ============================================================
+
+% aprovado_em(+RA, +CM)
+% Verdadeiro se o aluno RA obteve aprovação na matéria CM em
+% ALGUMA tentativa do seu histórico.
+% Critérios: Nota >= 5.0  E  Frequência >= 0.75
+aprovado_em(RA, CM) :-
+    historico(RA, Hist),
+    member(item(CM, _, _, Nota, Freq), Hist),
+    Nota >= 5.0,
+    Freq >= 0.75.
+
+% todas_aprovadas(+RA, +ListaMaterias)
+% Verdadeiro se o aluno RA está aprovado em TODAS as matérias da lista.
+todas_aprovadas(_, []).
+todas_aprovadas(RA, [CM|Resto]) :-
+    aprovado_em(RA, CM),
+    todas_aprovadas(RA, Resto).
