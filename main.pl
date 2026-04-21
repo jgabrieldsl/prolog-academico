@@ -98,3 +98,21 @@ cursou_materia(RA, CM) :-
 concluiu(RA, CC) :-
     curriculo(CC, Materias),
     todas_aprovadas(RA, Materias).
+
+% ============================================================
+% 2. falta(+RA, +CC, -OQUE)
+%
+%    Unifica OQUE com a lista dos NOMES das matérias que ainda
+%    faltam para o aluno RA concluir o curso CC.
+%
+%    Exemplo de execução:
+%        ?- falta(12909,1,OQUE).
+%        OQUE = [topicos_em_metodologias_de_programacao].
+% ============================================================
+falta(RA, CC, OQUE) :-
+    curriculo(CC, Materias),
+    findall(NM,
+            ( member(CM, Materias),
+              \+ aprovado_em(RA, CM),
+              materia(CM, NM, _) ),
+            OQUE).
