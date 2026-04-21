@@ -78,3 +78,9 @@ todas_aprovadas(_, []).
 todas_aprovadas(RA, [CM|Resto]) :-
     aprovado_em(RA, CM),
     todas_aprovadas(RA, Resto).
+
+% cursou_materia(+RA, +CM)
+% Verdadeiro se o aluno RA cursou a matéria CM (independente de aprovação).
+cursou_materia(RA, CM) :-
+    historico(RA, Hist),
+    member(item(CM, _, _, _, _), Hist).
