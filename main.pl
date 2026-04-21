@@ -116,3 +116,5 @@ falta(RA, CC, OQUE) :-
               \+ aprovado_em(RA, CM),
               materia(CM, NM, _) ),
             OQUE).
+
+% Teste: ?- falta(12909, 1, OQUE).
