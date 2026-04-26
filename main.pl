@@ -142,3 +142,29 @@ extra(RA, CC, QUAIS) :-
             QUAIS).
 
 % Teste: ?- extra(12808, 1, QUAIS).
+
+% ============================================================
+% 4. jafoi(+CC, +RA, -QUANTO)
+%
+%    Unifica QUANTO com o percentual (0.0 a 100.0) de matérias
+%    obrigatórias do curso CC que o aluno RA já cumpriu.
+%    Matérias extra-curriculares são desconsideradas.
+%
+%    Exemplo de execução:
+%        ?- jafoi(1,12909,QUANTO).
+%        QUANTO = 75.0.
+%
+%    Observação: o enunciado exibe jafoi(1, 09090909, QUANTO) com
+%    RA inexistente no banco - achamos, joao e pedro, que o RA correto é
+%    12909 (joao), que cursou 3 das 4 matérias obrigatórias,
+%    resultando em 75.0%.
+% ============================================================
+jafoi(CC, RA, QUANTO) :-
+    curriculo(CC, Materias),
+    length(Materias, Total),
+    findall(CM,
+            ( member(CM, Materias),
+              aprovado_em(RA, CM) ),
+            Feitas),
+    length(Feitas, NumFeitas),
+    QUANTO is (NumFeitas / Total) * 100.0.
