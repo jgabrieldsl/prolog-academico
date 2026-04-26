@@ -118,3 +118,25 @@ falta(RA, CC, OQUE) :-
             OQUE).
 
 % Teste: ?- falta(12909, 1, OQUE).
+
+% ============================================================
+% 3. extra(+RA, +CC, -QUAIS)
+%
+%    Unifica QUAIS com a lista dos NOMES das matérias extra-
+%    curriculares nas quais o aluno RA foi aprovado, levando
+%    em conta o currículo do curso CC.
+%
+%    Exemplo de execução:
+%        ?- extra(12808,1,QUAIS).
+%        QUAIS = [circuitos_eletricos].
+% ============================================================
+extra(RA, CC, QUAIS) :-
+    curriculo(CC, Curriculo),
+    historico(RA, Hist),
+    findall(NM,
+            ( member(item(CM, _, _, Nota, Freq), Hist),
+              \+ member(CM, Curriculo),
+              Nota >= 5.0,
+              Freq >= 0.75,
+              materia(CM, NM, _) ),
+            QUAIS).
