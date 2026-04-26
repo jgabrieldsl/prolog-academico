@@ -57,7 +57,6 @@ historico(12090, [item(7,1,2012,6.0,0.75),
                   item(8,2,2014,8.0,0.89)]).
 
 
-
 % ============================================================
 % PREDICADOS AUXILIARES
 % ============================================================
@@ -79,11 +78,6 @@ todas_aprovadas(RA, [CM|Resto]) :-
     aprovado_em(RA, CM),
     todas_aprovadas(RA, Resto).
 
-% cursou_materia(+RA, +CM)
-% Verdadeiro se o aluno RA cursou a matéria CM (independente de aprovação).
-cursou_materia(RA, CM) :-
-    historico(RA, Hist),
-    member(item(CM, _, _, _, _), Hist).
 
 % ============================================================
 % 1. concluiu(+RA, +CC)
@@ -98,6 +92,7 @@ cursou_materia(RA, CM) :-
 concluiu(RA, CC) :-
     curriculo(CC, Materias),
     todas_aprovadas(RA, Materias).
+
 
 % ============================================================
 % 2. falta(+RA, +CC, -OQUE)
@@ -117,7 +112,6 @@ falta(RA, CC, OQUE) :-
               materia(CM, NM, _) ),
             OQUE).
 
-% Teste: ?- falta(12909, 1, OQUE).
 
 % ============================================================
 % 3. extra(+RA, +CC, -QUAIS)
@@ -141,7 +135,6 @@ extra(RA, CC, QUAIS) :-
               materia(CM, NM, _) ),
             QUAIS).
 
-% Teste: ?- extra(12808, 1, QUAIS).
 
 % ============================================================
 % 4. jafoi(+CC, +RA, -QUANTO)
@@ -162,6 +155,7 @@ extra(RA, CC, QUAIS) :-
 jafoi(CC, RA, QUANTO) :-
     curriculo(CC, Materias),
     length(Materias, Total),
+    Total > 0,
     findall(CM,
             ( member(CM, Materias),
               aprovado_em(RA, CM) ),
