@@ -140,3 +140,5 @@ extra(RA, CC, QUAIS) :-
               Freq >= 0.75,
               materia(CM, NM, _) ),
             QUAIS).
+
+% Teste: ?- extra(12808, 1, QUAIS).
