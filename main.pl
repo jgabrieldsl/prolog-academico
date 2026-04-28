@@ -1,11 +1,11 @@
 % ============================================================
 %   SISTEMA ACADÊMICO EM PROLOG
-%   Tópicos em Tecnologia e Programação – 1º Trabalho 2026
-%   Prof. André Carvalho – PUC-Campinas / FAS Eng. Software
+%   Tópicos em Tecnologia e Programação - 1º Trabalho 2026
+%   Prof. André Carvalho - PUC-Campinas / FAS Eng. Software
 % ============================================================
 
 % ============================================================
-% BANCO DE CONHECIMENTO – FATOS
+% BANCO DE CONHECIMENTO - FATOS
 % ============================================================
 
 % curso(CodigoCurso, NomeCurso)
@@ -39,8 +39,6 @@ cursa(12090, 2).
 cursa(12808, 1).
 
 % historico(RA, [item(CodigoMateria, Semestre, Ano, Nota, Frequencia)])
-% Cada item representa uma tentativa de cursar a matéria.
-% Um aluno pode ter vários itens para a mesma matéria (reprovação e nova tentativa).
 historico(12808, [item(1,1,2012,3.0,0.77),
                   item(1,2,2013,6.5,0.90),
                   item(5,1,2014,8.0,0.80)]).
@@ -58,107 +56,102 @@ historico(12090, [item(7,1,2012,6.0,0.75),
 
 
 % ============================================================
-% PREDICADOS AUXILIARES
+% PREDICADOS AUXILIARES (Implementação Manual - Sem findall/member)
 % ============================================================
 
-% aprovado_em(+RA, +CM)
-% Verdadeiro se o aluno RA obteve aprovação na matéria CM em
-% ALGUMA tentativa do seu histórico.
-% Critérios: Nota >= 5.0  E  Frequência >= 0.75
-aprovado_em(RA, CM) :-
-    historico(RA, Hist),
-    member(item(CM, _, _, Nota, Freq), Hist),
+% pertence(+Elemento, +Lista)
+% Implementação própria do member/2
+pertence(X, [X|_]).
+pertence(X, [_|Cauda]) :- pertence(X, Cauda).
+
+% aprovado_no_historico(+CodigoMateria, +ListaHistorico)
+% Percorre a lista de itens do histórico buscando aprovação
+aprovado_no_historico(CM, [item(CM, _, _, Nota, Freq)|_]) :-
     Nota >= 5.0,
     Freq >= 0.75.
+aprovado_no_historico(CM, [_|Cauda]) :-
+    aprovado_no_historico(CM, Cauda).
+
+% aprovado_em(+RA, +CM)
+aprovado_em(RA, CM) :-
+    historico(RA, Hist),
+    aprovado_no_historico(CM, Hist).
 
 % todas_aprovadas(+RA, +ListaMaterias)
-% Verdadeiro se o aluno RA está aprovado em TODAS as matérias da lista.
 todas_aprovadas(_, []).
 todas_aprovadas(RA, [CM|Resto]) :-
     aprovado_em(RA, CM),
     todas_aprovadas(RA, Resto).
 
+% tamanho_lista(+Lista, -N)
+% Implementação própria do length/2
+tamanho_lista([], 0).
+tamanho_lista([_|T], N) :- 
+    tamanho_lista(T, N1), 
+    N is N1 + 1.
 
 % ============================================================
 % 1. concluiu(+RA, +CC)
-%
-%    Verdadeiro se o aluno RA concluiu (está aprovado em todas
-%    as matérias obrigatórias) o curso CC.
-%
-%    Exemplo de execução:
-%        ?- concluiu(12909,1).
-%        false.
 % ============================================================
 concluiu(RA, CC) :-
     curriculo(CC, Materias),
     todas_aprovadas(RA, Materias).
 
-
 % ============================================================
 % 2. falta(+RA, +CC, -OQUE)
-%
-%    Unifica OQUE com a lista dos NOMES das matérias que ainda
-%    faltam para o aluno RA concluir o curso CC.
-%
-%    Exemplo de execução:
-%        ?- falta(12909,1,OQUE).
-%        OQUE = [topicos_em_metodologias_de_programacao].
 % ============================================================
 falta(RA, CC, OQUE) :-
     curriculo(CC, Materias),
-    findall(NM,
-            ( member(CM, Materias),
-              \+ aprovado_em(RA, CM),
-              materia(CM, NM, _) ),
-            OQUE).
+    coletar_faltas(RA, Materias, OQUE).
+
+% Auxiliar para percorrer as matérias e filtrar as que faltam
+coletar_faltas(_, [], []).
+coletar_faltas(RA, [CM|Resto], [NM|ListaFaltam]) :-
+    \+ aprovado_em(RA, CM),
+    materia(CM, NM, _),
+    coletar_faltas(RA, Resto, ListaFaltam).
+coletar_faltas(RA, [CM|Resto], ListaFaltam) :-
+    aprovado_em(RA, CM),
+    coletar_faltas(RA, Resto, ListaFaltam).
 
 
 % ============================================================
 % 3. extra(+RA, +CC, -QUAIS)
-%
-%    Unifica QUAIS com a lista dos NOMES das matérias extra-
-%    curriculares nas quais o aluno RA foi aprovado, levando
-%    em conta o currículo do curso CC.
-%
-%    Exemplo de execução:
-%        ?- extra(12808,1,QUAIS).
-%        QUAIS = [circuitos_eletricos].
 % ============================================================
 extra(RA, CC, QUAIS) :-
     curriculo(CC, Curriculo),
     historico(RA, Hist),
-    findall(NM,
-            ( member(item(CM, _, _, Nota, Freq), Hist),
-              \+ member(CM, Curriculo),
-              Nota >= 5.0,
-              Freq >= 0.75,
-              materia(CM, NM, _) ),
-            QUAIS).
+    coletar_extras(Hist, Curriculo, QUAIS).
+
+% Auxiliar para percorrer o histórico e ver o que não está no currículo
+coletar_extras([], _, []).
+coletar_extras([item(CM, _, _, Nota, Freq)|Resto], Curriculo, [NM|ListaExtras]) :-
+    \+ pertence(CM, Curriculo),
+    Nota >= 5.0,
+    Freq >= 0.75,
+    materia(CM, NM, _),
+    coletar_extras(Resto, Curriculo, ListaExtras),
+    \+ pertence(NM, ListaExtras). % Evita duplicar nomes se houver várias tentativas
+coletar_extras([_|Resto], Curriculo, ListaExtras) :-
+    coletar_extras(Resto, Curriculo, ListaExtras).
 
 
 % ============================================================
 % 4. jafoi(+CC, +RA, -QUANTO)
-%
-%    Unifica QUANTO com o percentual (0.0 a 100.0) de matérias
-%    obrigatórias do curso CC que o aluno RA já cumpriu.
-%    Matérias extra-curriculares são desconsideradas.
-%
-%    Exemplo de execução:
-%        ?- jafoi(1,12909,QUANTO).
-%        QUANTO = 75.0.
-%
-%    Observação: o enunciado exibe jafoi(1, 09090909, QUANTO) com
-%    RA inexistente no banco - achamos, joao e pedro, que o RA correto é
-%    12909 (joao), que cursou 3 das 4 matérias obrigatórias,
-%    resultando em 75.0%.
 % ============================================================
 jafoi(CC, RA, QUANTO) :-
     curriculo(CC, Materias),
-    length(Materias, Total),
+    contar_aprovadas(RA, Materias, Concluidas),
+    tamanho_lista(Materias, Total),
     Total > 0,
-    findall(CM,
-            ( member(CM, Materias),
-              aprovado_em(RA, CM) ),
-            Feitas),
-    length(Feitas, NumFeitas),
-    QUANTO is (NumFeitas / Total) * 100.0.
+    QUANTO is (Concluidas / Total) * 100.0.
+
+% Auxiliar para contar matérias aprovadas na lista
+contar_aprovadas(_, [], 0).
+contar_aprovadas(RA, [CM|Resto], N) :-
+    aprovado_em(RA, CM),
+    contar_aprovadas(RA, Resto, N1),
+    N is N1 + 1.
+contar_aprovadas(RA, [CM|Resto], N) :-
+    \+ aprovado_em(RA, CM),
+    contar_aprovadas(RA, Resto, N).
