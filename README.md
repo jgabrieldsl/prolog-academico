@@ -6,14 +6,20 @@ Repositório destinado ao desenvolvimento do **1º Trabalho de 2026** da discipl
 
 ## 🚀 Como Executar
 
-Para rodar o projeto localmente, você precisará do interpretador **SWI-Prolog** instalado.
+O sistema pode ser executado localmente ou de forma online:
 
-1.  Abra o terminal na pasta do projeto.
-2.  Inicie o interpretador carregando o arquivo principal:
-    ```bash
-    swipl -s main.pl
-    ```
-3.  Realize as consultas desejadas no prompt do Prolog (ex: `concluiu(12909, 1).`).
+### Online (Recomendado)
+1. Acesse o [SWISH SWI-Prolog](https://swish.swi-prolog.org/).
+2. Copie todo o conteúdo do arquivo `main.pl` e cole na área de edição do SWISH.
+3. Clique no botão **"Run!"** (ou utilize `Ctrl+Enter`).
+4. Realize as consultas no painel lateral direito.
+
+### Localmente
+1. Certifique-se de ter o [SWI-Prolog](https://www.swi-prolog.org/) instalado.
+2. No terminal, execute:
+   ```bash
+   swipl -s main.pl
+   ```
 
 ---
 
